@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NyN Portal - Ultimate God-Mode Enterprise</title>
+    <!-- Tailwind CSS for Premium UI -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Next-Level Visual Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .modal-transition { transition: opacity 0.3s ease, transform 0.3s ease; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* कडक प्रिंटिंग मीडिया नियम - पावती कोरी येऊ नये म्हणून */
+        @media print {
+            body * { visibility: hidden; }
+            #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+            #receiptPrintArea { 
+                position: absolute; 
+                left: 0; 
+                top: 0; 
+                width: 100%; 
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans antialiased">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-64 bg-slate-900 text-white p-6 flex flex-col justify-between shadow-xl z-10">
+            <div>
+                <div class="flex items-center gap-3 mb-8 border-b border-slate-800 pb-4">
+                    <i class="fa-solid fa-laptop-code text-2xl text-blue-400 animate-pulse"></i>
+                    <h1 class="text-xl font-bold tracking-wider">NyN Portal</h1>
+                </div>
+                <nav class="space-y-2">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-3 bg-blue-600 rounded-lg text-white font-medium transition cursor-pointer text-left">
+                        <i class="fa-solid fa-chart-pie w-5"></i> डॅशबोर्ड
+                    </button>
+                    <button onclick="switchTab('accounts')" id="nav-accounts" class="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg font-medium transition cursor-pointer text-left">
+                        <i class="fa-solid fa-wallet w-5"></i> हिशोब & ग्राफिक्स
+                    </button>
+                    <button onclick="switchTab('reminders')" id="nav-reminders" class="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg font-medium transition cursor-pointer text-left">
+                        <i class="fa-solid fa-bell w-5"></i> रिमाइंडर्स लिस्ट
+                    </button>
+                </nav>
+            </div>
+            
+            <!-- Database Backup Section In Sidebar -->
+            <div class="space-y-2 pt-4 border-t border-slate-800">
+                <div class="text-slate-500 text-xs font-bold uppercase mb-1">सिस्टीम डेटा बॅकअप</div>
+                <div class="flex gap-2">
+                    <button onclick="backupDatabase()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2 px-1 rounded font-medium transition text-center cursor-pointer">
+                        <i class="fa-solid fa-download text-blue-400 mr-1"></i> Backup
+                    </button>
+                    <label class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2 px-1 rounded font-medium transition text-center cursor-pointer block">
+                        <i class="fa-solid fa-upload text-green-400 mr-1"></i> Restore
+                        <input type="file" id="restoreFile" onchange="restoreDatabase(event)" class="hidden" accept=".json">
+                    </label>
+                </div>
+                <div class="text-[10px] text-slate-500 text-center pt-2">&copy; 2026 NyN Multiservices</div>
+            </div>
+        </aside>
+
+        <!-- Main Content View -->
+        <main class="flex-1 p-6 md:p-10">
+            
+            <!-- Dynamic Header -->
+            <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+                <div>
+                    <h2 id="page-title" class="text-2xl font-bold text-slate-800">डिजिटल मॅनेजर डॅशबोर्ड</h2>
+                    <p id="page-desc" class="text-sm text-slate-500">तुमच्या CSC केंद्राचा संपूर्ण डेटा आणि कंट्रोल पॅनेल</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg font-medium shadow-md transition-all flex items-center gap-2 cursor-pointer text-sm">
+                        <i class="fa-solid fa-file-excel"></i> Excel डाउनलोड
+                    </button>
+                    <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium shadow-md transition-all flex items-center gap-2 cursor-pointer text-sm">
+                        <i class="fa-solid fa-user-plus"></i> नवीन ग्राहक जोडा
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB 1: DASHBOARD CONTENT -->
+            <div id="tab-dashboard-content" class="tab-content active space-y-8">
+                <!-- Stats Counters -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-xs border border-slate-200 flex items-center justify-between">
+                        <div><p class="text-xs font-semibold text-slate-400 uppercase">एकूण ग्राहक</p><h3 id="stat-total" class="text-2xl font-bold text-slate-800 mt-1">0</h3></div>
+                        <div class="w-11 h-11 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600"><i class="fa-solid fa-users text-lg"></i></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-xs border border-slate-200 flex items-center justify-between">
+                        <div><p class="text-xs font-semibold text-slate-400 uppercase">पेंडिंग कामे</p><h3 id="stat-pending" class="text-2xl font-bold text-amber-600 mt-1">0</h3></div>
+                        <div class="w-11 h-11 bg-amber-50 rounded-lg flex items-center justify-center text-amber-600"><i class="fa-solid fa-clock-history text-lg"></i></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-xs border border-slate-200 flex items-center justify-between">
+                        <div><p class="text-xs font-semibold text-slate-400 uppercase">एकूण कमाई फी</p><h3 id="stat-earnings" class="text-2xl font-bold text-green-600 mt-1">₹0</h3></div>
+                        <div class="w-11 h-11 bg-green-50 rounded-lg flex items-center justify-center text-green-600"><i class="fa-solid fa-indian-rupee-sign text-lg"></i></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-xs border border-slate-200 flex items-center justify-between">
+                        <div><p class="text-xs font-semibold text-slate-400 uppercase">एकूण खर्च</p><h3 id="stat-expenses" class="text-2xl font-bold text-red-600 mt-1">₹0</h3></div>
+                        <div class="w-11 h-11 bg-red-50 rounded-lg flex items-center justify-center text-red-600"><i class="fa-solid fa-money-bill-transfer text-lg"></i></div>
+                    </div>
+                </section>
+
+                <!-- Table & Filters Container -->
+                <section class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 space-y-4 bg-slate-50/50">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <!-- Category Filters -->
+                            <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                                <button onclick="filterByCategory('All')" id="btn-cat-All" class="px-3 py-2 rounded-lg bg-slate-900 text-white cursor-pointer">सर्व नोंदी</button>
+                                <button onclick="filterByCategory('शासकीय दाखले')" id="btn-cat-शासकीय दाखले" class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer">शासकीय दाखले</button>
+                                <button onclick="filterByCategory('ऑनलाईन फॉर्म')" id="btn-cat-ऑनलाईन फॉर्म" class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer">ऑनलाईन फॉर्म</button>
+                                <button onclick="filterByCategory('बँकिंग / AEPS')" id="btn-cat-बँकिंग / AEPS" class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer">बँकिंग/AEPS</button>
+                                <button onclick="filterByCategory('प्रिंटिंग / झेरॉक्स')" id="btn-cat-प्रिंटिंग / झेरॉक्स" class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer">प्रिंटिंग/झेरॉक्स</button>
+                            </div>
+
+                            <!-- Status Filter dropdown -->
+                            <div class="flex gap-2">
+                                <select id="statusFilter" onchange="searchData()" class="bg-white border border-slate-300 rounded-lg text-xs p-2 outline-none font-bold text-slate-700">
+                                    <option value="All">सर्व स्थिति (All Status)</option>
+                                    <option value="पूर्ण झाले">फक्त पूर्ण झालेले</option>
+                                    <option value="पेंडिंग">फक्त पेंडिंग</option>
+                                </select>
+                                <div class="relative w-full sm:w-60">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
+                                    <input type="text" id="searchInput" oninput="searchData()" placeholder="नाव, काम किंवा मोबाईलने sho..." class="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-xs transition">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 bg-slate-50">
+                                    <th class="py-3.5 px-6">ग्राहकचे नाव / आयडी</th>
+                                    <th class="py-3.5 px-6">सेवा प्रकार</th>
+                                    <th class="py-3.5 px-6">सेवा / काम</th>
+                                    <th class="py-3.5 px-6">फी</th>
+                                    <th class="py-3.5 px-6">स्थिती (Status)</th>
+                                    <th class="py-3.5 px-6 text-center">अॅक्शन</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customerTableBody" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB 2: ACCOUNTS, EXPENSES & ANALYTICS CHARTS -->
+            <div id="tab-accounts-content" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="p-5 bg-green-50 border border-green-200 rounded-xl text-center shadow-xs">
+                        <p class="text-xs font-bold text-green-700 uppercase">एकूण जमा फी</p>
+                        <h4 id="acc-total-in" class="text-2xl font-bold text-green-800 mt-2">₹0</h4>
+                    </div>
+                    <div class="p-5 bg-red-50 border border-red-200 rounded-xl text-center shadow-xs">
+                        <p class="text-xs font-bold text-red-700 uppercase">एकूण खर्च</p>
+                        <h4 id="acc-total-expense" class="text-2xl font-bold text-red-800 mt-2">₹0</h4>
+                    </div>
+                    <div class="p-5 bg-blue-50 border border-blue-200 rounded-xl text-center shadow-xs">
+                        <p class="text-xs font-bold text-blue-700 uppercase">निव्वळ नफा (Net Profit)</p>
+                        <h4 id="acc-net-profit" class="text-2xl font-bold text-blue-800 mt-2">₹0</h4>
+                    </div>
+                    <div class="p-5 bg-amber-50 border border-amber-200 rounded-xl text-center shadow-xs">
+                        <p class="text-xs font-bold text-amber-700 uppercase">अडकलेले पेमेंट (Dues)</p>
+                        <h4 id="acc-total-out" class="text-2xl font-bold text-amber-800 mt-2">₹0</h4>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left Column: Expense Form & Chart JS -->
+                    <div class="space-y-6">
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+                            <h4 class="font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-money-bill-wave text-red-500"></i> रोजचा खर्च नोंदवा
+                            </h4>
+                            <form id="addExpenseForm" onsubmit="handleExpenseSubmit(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">खर्चाचा तपशील</label>
+                                    <input type="text" id="expTitle" required class="w-full p-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500" placeholder="उदा. पेपर्स, रिचार्ज">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">खर्च रक्कम (₹)</label>
+                                    <input type="number" id="expAmount" required class="w-full p-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-500" placeholder="₹">
+                                </div>
+                                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 rounded-lg text-sm transition cursor-pointer">खर्च सेव्ह करा</button>
+                            </form>
+                        </div>
+                        
+                        <!-- Chart JS Visual Representation -->
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+                            <h4 class="font-bold text-slate-800 mb-3 border-b border-slate-100 pb-2 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-indigo-500"></i> उलाढाल विश्लेषण (Visual Graph)
+                            </h4>
+                            <div class="relative max-h-52 flex justify-center">
+                                <canvas id="analyticsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Ledger Summary Table -->
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden lg:col-span-2 flex flex-col">
+                        <div class="p-5 bg-slate-50 border-b border-slate-100 font-bold text-slate-800">
+                            <i class="fa-solid fa-book mr-2 text-green-600"></i> डिजिटल नफा-तोटा खतावणी (Ledger)
+                        </div>
+                        <div class="overflow-x-auto max-h-120 overflow-y-auto flex-1">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead class="sticky top-0 bg-slate-100 z-10 shadow-xs">
+                                    <tr class="text-slate-600 font-bold text-xs uppercase border-b border-slate-200">
+                                        <th class="py-3 px-6">तपशील / नाव</th>
+                                        <th class="py-3 px-6">प्रकार</th>
+                                        <th class="py-3 px-6">रक्कम</th>
+                                        <th class="py-3 px-6">अॅक्शन</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ledgerTableBody" class="divide-y divide-slate-100 text-slate-700">
+                                    <!-- Loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: REMINDERS CONTENT -->
+            <div id="tab-reminders-content" class="tab-content space-y-6">
+                <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl text-amber-800 text-sm flex items-start gap-3">
+                    <i class="fa-solid fa-circle-info text-lg mt-0.5"></i>
+                    <div><span class="font-bold">महत्वाची सूचना:</span> खालील यादीमध्ये केवळ अशा ग्राहकांची नावे आपोआ‍प दिसतील ज्यांचे काम किंवा पेमेंट प्रलंबित आहे.</div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="reminderCardsContainer"></div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- पावती प्रिंटिंग टेम्पलेट कंपोनेंट (प्रिंट काढताना हाच विभाग दिसेल) -->
+    <div id="receiptPrintArea" class="hidden p-8 bg-white max-w-sm mx-auto text-slate-800 font-mono text-sm border border-slate-300 rounded-md shadow-sm my-4">
+        <div class="text-center space-y-1 border-b border-dashed border-slate-400 pb-4">
+            <h2 class="text-xl font-bold tracking-wider">NyN MULTISERVICES</h2>
+            <p class="text-xs">तुमचा विकास, आमची साथ! | CSC & ई-सेवा केंद्र</p>
+            <p class="text-[11px] text-slate-500">पत्ता: चामोर्शी, जिल्हा: गडचिरोली, महाराष्ट्र</p>
+        </div>
+        <div class="py-4 space-y-2 border-b border-dashed border-slate-400 text-xs">
+            <div><strong>पावती क्र:</strong> <span id="rec-id">000</span></div>
+            <div><strong>दिनांक:</strong> <span id="rec-date">10-06-2026</span></div>
+            <div><strong>ग्राहक:</strong> <span id="rec-name">---</span></div>
+            <div><strong>मोबाईल:</strong> <span id="rec-phone">---</span></div>
+        </div>
+        <div class="py-4 border-b border-dashed border-slate-400">
+            <table class="w-full text-left text-xs">
+                <thead>
+                    <tr class="font-bold border-b border-slate-200">
+                        <th class="pb-2">तपशील / सेवा</th>
+                        <th class="pb-2 text-right">रक्कम</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="py-2" id="rec-service">दाखला सेवा</td>
+                        <td class="py-2 text-right font-bold" id="rec-fee">₹0.00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="py-4 text-right space-y-1">
+            <div class="text-xs">एकूण फी: <span class="font-bold" id="rec-grand-fee">₹0</span></div>
+            <div class="text-xs">स्थिती: <span class="font-bold uppercase text-green-700" id="rec-status">पूर्ण झाले</span></div>
+        </div>
+        <div class="text-center pt-6 text-[11px] text-slate-500 border-t border-dashed border-slate-400">
+            ** भेट दिल्याबद्दल धन्यवाद! **
+        </div>
+    </div>
+
+    <!-- Add Customer Modal Component -->
+    <div id="customerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center hidden z-50 p-4 opacity-0 modal-transition">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden transform scale-95 modal-transition">
+            <div class="bg-slate-900 p-4 text-white flex justify-between items-center">
+                <h3 class="font-bold flex items-center gap-2"><i class="fa-solid fa-user-plus text-blue-400"></i> नवीन नोंदणी फॉर्म</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">&times;</button>
+            </div>
+            <form id="addCustomerForm" onsubmit="handleFormSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">ग्राहकाचे संपूर्ण नाव</label>
+                    <input type="text" id="custName" required class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">सेवा प्रकार (Category)</label>
+                        <select id="custCategory" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="शासकीय दाखले">शासकीय दाखले</option>
+                            <option value="ऑनलाईन फॉर्म">ऑनलाईन फॉर्म</option>
+                            <option value="बँकिंग / AEPS">बँकिंग / AEPS</option>
+                            <option value="प्रिंटिंग / झेरॉक्स">प्रिंटिंग / झेरॉक्स</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">अर्ज / ओळख क्रमांक</label>
+                        <input type="text" id="custAppNo" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="उदा. INC-2026">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">सेवेचे नाव / काम</label>
+                        <input type="text" id="custService" required class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="उदा. उत्पन्नाचा दाखला">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">एकूण आकारलेली फी</label>
+                        <input type="number" id="custFee" required class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="₹">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">मोबाईल नंबर</label>
+                        <input type="tel" id="custPhone" pattern="[0-9]{10}" required class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="10 अंकी">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">कामाची सद्यस्थिती</label>
+                        <select id="custStatus" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="पूर्ण झाले">पूर्ण झाले (Done)</option>
+                            <option value="पेंडिंग">पेंडिंग (Pending)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-lg font-medium text-sm transition cursor-pointer">रद्द करा</button>
+                    <button type="submit" class="w-1/2 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium text-sm shadow-md transition cursor-pointer">डेटा सेव्ह करा</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Core Business Logic Module Javascript -->
+    <script>
+        let currentCategoryFilter = "All";
+        let myChartInstance = null;
+
+        let customers = JSON.parse(localStorage.getItem('nyn_customers')) || [
+            { id: 1, name: "राहुल झोडे", category: "शासकीय दाखले", service: "आधार कार्ड नोंदणी", appNo: "UID-9021", phone: "9876543210", fee: 100, status: "पूर्ण झाले" },
+            { id: 2, name: "प्रिया मेश्राम", category: "शासकीय दाखले", service: "उत्पन्नाचा दाखला", appNo: "INC-4412", phone: "8888777766", fee: 150, status: "पेंडिंग" }
+        ];
+
+        let expenses = JSON.parse(localStorage.getItem('nyn_expenses')) || [
+            { id: 101, title: "प्रिंटर ब्लॅक शाई बॉटल", amount: 250 }
+        ];
+
+        function syncStorage() {
+            localStorage.setItem('nyn_customers', JSON.stringify(customers));
+            localStorage.setItem('nyn_expenses', JSON.stringify(expenses));
+        }
+
+        // सिस्टीम बूट आणि undefined डेटा फिक्सर
+        window.onload = () => {
+            customers = customers.map(c => { 
+                if(!c.category || c.category === "undefined") {
+                    c.category = "शासकीय दाखले"; 
+                }
+                return c; 
+            });
+            refreshAllViews();
+        };
+
+        function refreshAllViews() {
+            applyCategoryAndSearchFilters();
+            renderLedgerAndExpenses();
+            renderRemindersView();
+            updateGlobalMetrics();
+            initOrUpdateChart();
+        }
+
+        function applyCategoryAndSearchFilters() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const statusSelection = document.getElementById('statusFilter').value;
+            let filteredData = customers;
+
+            if (currentCategoryFilter !== "All") {
+                filteredData = filteredData.filter(c => c.category === currentCategoryFilter);
+            }
+
+            if (statusSelection !== "All") {
+                filteredData = filteredData.filter(c => c.status === statusSelection);
+            }
+
+            if (query) {
+                filteredData = filteredData.filter(item => 
+                    item.name.toLowerCase().includes(query) || 
+                    item.phone.includes(query) ||
+                    item.service.toLowerCase().includes(query) ||
+                    (item.appNo && item.appNo.toLowerCase().includes(query))
+                );
+            }
+            renderMainTable(filteredData);
+        }
+
+        function filterByCategory(catName) {
+            currentCategoryFilter = catName;
+            document.querySelectorAll('#tab-dashboard-content button').forEach(btn => {
+                if(btn.id.startsWith('btn-cat-')) {
+                    btn.className = "px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer";
+                }
+            });
+            const activeBtn = document.getElementById(`btn-cat-${catName}`);
+            if(activeBtn) activeBtn.className = "px-3 py-2 rounded-lg bg-slate-900 text-white cursor-pointer";
+            applyCategoryAndSearchFilters();
+        }
+
+        function searchData() {
+            applyCategoryAndSearchFilters();
+        }
+
+        function renderMainTable(dataToRender) {
+            const tbody = document.getElementById('customerTableBody');
+            tbody.innerHTML = '';
+            
+            dataToRender.forEach(c => {
+                const isDone = c.status === "पूर्ण झाले";
+                const statusClass = isDone ? "text-green-700 bg-green-50 border border-green-200" : "text-amber-700 bg-amber-50 border border-amber-200";
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 transition-all";
+                tr.innerHTML = `
+                    <td class="py-3.5 px-6">
+                        <div class="font-semibold text-slate-900">${c.name}</div>
+                        <div class="text-xs text-slate-400 font-mono">${c.appNo || 'N/A'}</div>
+                    </td>
+                    <td class="py-3.5 px-6"><span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">${c.category || 'शासकीय दाखले'}</span></td>
+                    <td class="py-3.5 px-6 text-slate-600 font-medium">${c.service}</td>
+                    <td class="py-3.5 px-6 font-bold text-slate-800">₹${c.fee}</td>
+                    <td class="py-3.5 px-6">
+                        <button onclick="toggleStatus(${c.id})" class="px-2.5 py-1 text-xs font-bold rounded-full cursor-pointer transition ${statusClass}">${c.status}</button>
+                    </td>
+                    <td class="py-3.5 px-6 text-center flex items-center justify-center gap-1.5">
+                        <button onclick="printReceipt(${c.id})" class="text-slate-700 hover:text-slate-900 font-bold text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-md transition cursor-pointer"><i class="fa-solid fa-print mr-1"></i> Receipt</button>
+                        <button onclick="sendWhatsApp('${c.phone}', '${c.name}', '${c.service}', '${c.status}', ${c.fee})" class="text-green-600 hover:text-green-800 font-bold text-xs bg-green-50 hover:bg-green-100 px-2.5 py-1.5 rounded-md transition cursor-pointer"><i class="fa-brands fa-whatsapp text-sm"></i></button>
+                        <button onclick="deleteCustomer(${c.id})" class="text-red-600 hover:text-red-800 font-bold text-xs bg-red-50 hover:bg-red-100 p-1.5 rounded-md transition cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderLedgerAndExpenses() {
+            const tbody = document.getElementById('ledgerTableBody');
+            tbody.innerHTML = '';
+
+            customers.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/50 transition text-xs sm:text-sm";
+                tr.innerHTML = `
+                    <td class="py-3 px-6"><span class="font-medium text-slate-900">${c.name}</span> <span class="text-slate-400 text-xs">(${c.service})</span></td>
+                    <td class="py-3 px-6"><span class="text-xs px-2 py-0.5 rounded-sm bg-green-50 font-bold text-green-700">फी जमा</span></td>
+                    <td class="py-3 px-6 font-bold text-green-600">+ ₹${c.fee}</td>
+                    <td class="py-3 px-6 text-slate-400 text-xs">${c.status}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            expenses.forEach(e => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/50 transition bg-red-50/20 text-xs sm:text-sm";
+                tr.innerHTML = `
+                    <td class="py-3 px-6 font-medium text-slate-800"><i class="fa-solid fa-arrow-right text-red-400 mr-1"></i> ${e.title}</td>
+                    <td class="py-3 px-6"><span class="text-xs px-2 py-0.5 rounded-sm bg-red-50 font-bold text-red-700">ऑफिस खर्च</span></td>
+                    <td class="py-3 px-6 font-bold text-red-600">- ₹${e.amount}</td>
+                    <td class="py-3 px-6">
+                        <button onclick="deleteExpense(${e.id})" class="text-red-500 hover:text-red-700 cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderRemindersView() {
+            const container = document.getElementById('reminderCardsContainer');
+            container.innerHTML = '';
+            const pendingList = customers.filter(c => c.status === "पेंडिंग");
+            
+            if(pendingList.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-6 text-slate-400 font-medium">सध्या एकही काम पेंडिंग नाही!</div>`;
+                return;
+            }
+
+            pendingList.forEach(c => {
+                const div = document.createElement('div');
+                div.className = "bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex justify-between items-center";
+                div.innerHTML = `
+                    <div>
+                        <h5 class="font-bold text-slate-800">${c.name}</h5>
+                        <p class="text-xs text-slate-500 mt-1">कॅटेगरी: ${c.category || 'शासकीय दाखले'} | सेवा: ${c.service}</p>
+                        <p class="text-xs font-bold text-red-500 mt-0.5">बाकी फी: ₹${c.fee}</p>
+                    </div>
+                    <button onclick="sendWhatsApp('${c.phone}', '${c.name}', '${c.service}', '${c.status}', ${c.fee})" class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-4 py-2.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-xs">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> अलर्ट पाठवा
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function initOrUpdateChart() {
+            const categoriesList = ["शासकीय दाखले", "ऑनलाईन फॉर्म", "बँकिंग / AEPS", "प्रिंटिंग / झेरॉक्स"];
+            const chartDataValues = categoriesList.map(cat => {
+                return customers
+                    .filter(c => c.category === cat && c.status === "पूर्ण झाले")
+                    .reduce((sum, c) => sum + parseInt(c.fee), 0);
+            });
+
+            const canvas = document.getElementById('analyticsChart');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            if (myChartInstance) {
+                myChartInstance.data.datasets[0].data = chartDataValues;
+                myChartInstance.update();
+            } else {
+                myChartInstance = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: categoriesList,
+                        datasets: [{
+                            data: chartDataValues,
+                            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ec4899'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateGlobalMetrics() {
+            document.getElementById('stat-total').innerText = customers.length;
+            const pendingCount = customers.filter(c => c.status === "पेंडिंग").length;
+            document.getElementById('stat-pending').innerText = pendingCount;
+            
+            const totalRevenueCollected = customers.filter(c => c.status === "पूर्ण झाले").reduce((sum, c) => sum + parseInt(c.fee), 0);
+            const totalDuesReceivable = customers.filter(c => c.status === "पेंडिंग").reduce((sum, c) => sum + parseInt(c.fee), 0);
+            const totalExpenseSpent = expenses.reduce((sum, e) => sum + parseInt(e.amount), 0);
+            const netProfitEarned = totalRevenueCollected - totalExpenseSpent;
+
+            document.getElementById('stat-earnings').innerText = "₹" + totalRevenueCollected;
+            document.getElementById('stat-expenses').innerText = "₹" + totalExpenseSpent;
+            
+            document.getElementById('acc-total-in').innerText = "₹" + totalRevenueCollected;
+            document.getElementById('acc-total-expense').innerText = "₹" + totalExpenseSpent;
+            document.getElementById('acc-total-out').innerText = "₹" + totalDuesReceivable;
+            
+            const netProfitLabel = document.getElementById('acc-net-profit');
+            netProfitLabel.innerText = "₹" + netProfitEarned;
+            netProfitLabel.className = netProfitEarned < 0 ? "text-2xl font-bold text-red-600 mt-2" : "text-2xl font-bold text-green-600 mt-2";
+        }
+
+        // कडक पावती प्रिंटिंग मॅनेजर (पावती कोरी येणार नाही)
+        function printReceipt(id) {
+            const customer = customers.find(c => c.id === id);
+            if (!customer) return;
+
+            document.getElementById('rec-id').innerText = "REC-" + customer.id.toString().slice(-4);
+            document.getElementById('rec-date').innerText = new Date().toLocaleDateString('mr-IN');
+            document.getElementById('rec-name').innerText = customer.name;
+            document.getElementById('rec-phone').innerText = "+91 " + customer.phone;
+            document.getElementById('rec-service').innerText = `${customer.service} [${customer.category || 'शासकीय दाखले'}]`;
+            document.getElementById('rec-fee').innerText = "₹" + customer.fee;
+            document.getElementById('rec-grand-fee').innerText = "₹" + customer.fee;
+            document.getElementById('rec-status').innerText = customer.status;
+
+            // प्रिंट होण्यापूर्वी फाईलला तात्पुरते समोर आणणे
+            const printArea = document.getElementById('receiptPrintArea');
+            printArea.classList.remove('hidden');
+            
+            // सिस्टीम प्रिंट विंडो उघडणे
+            window.print();
+            
+            // प्रिंट झाल्यावर पुन्हा लपवणे
+            printArea.classList.add('hidden');
+        }
+
+        function backupDatabase() {
+            const backupData = { version: "2026.2", timestamp: Date.now(), customers: customers, expenses: expenses };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `NyN_Portal_Ultimate_Backup.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.removeChild(downloadAnchor);
+        }
+
+        function restoreDatabase(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (importedData.customers && importedData.expenses) {
+                        if(confirm("डेटा रिप्लेस करायचा का?")) {
+                            customers = importedData.customers;
+                            expenses = importedData.expenses;
+                            syncStorage();
+                            refreshAllViews();
+                            alert("डेटाबेस यशस्वीरित्या रीस्टोर करण्यात आला आहे!");
+                        }
+                    }
+                } catch (err) { alert("त्रुटी: फाईल वाचताना अडचण आली."); }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportToCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,ID,Nav,Category,Seva,Mobile,Fee,Status\n";
+            customers.forEach(c => { csvContent += `"${c.appNo || 'N/A'}","${c.name}","${c.category || 'शासकीय दाखले'}","${c.service}","${c.phone}",${c.fee},"${c.status}"\n`; });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `CSC_Report_2026.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function toggleStatus(id) {
+            customers = customers.map(c => { if(c.id === id) c.status = c.status === "पूर्ण झाले" ? "पेंडिंग" : "पूर्ण झाले"; return c; });
+            syncStorage();
+            refreshAllViews();
+        }
+
+        function deleteCustomer(id) {
+            if(confirm("डेटा डिलीट करायचा?")) { customers = customers.filter(c => c.id !== id); syncStorage(); refreshAllViews(); }
+        }
+
+        function handleExpenseSubmit(e) {
+            e.preventDefault();
+            const newExp = { id: Date.now(), title: document.getElementById('expTitle').value, amount: parseInt(document.getElementById('expAmount').value) };
+            expenses.push(newExp);
+            syncStorage();
+            refreshAllViews();
+            document.getElementById('addExpenseForm').reset();
+        }
+
+        function deleteExpense(id) {
+            if(confirm("खर्च डिलीट करायचा?")) { expenses = expenses.filter(e => e.id !== id); syncStorage(); refreshAllViews(); }
+        }
+
+        function sendWhatsApp(phone, name, service, status, fee) {
+            let text = status === "पूर्ण झाले" 
+                ? `नमस्कार ${name},\nतुमचे ${service} चे काम पूर्ण झाले आहे. तुमची फी ₹${fee} जमा झाली आहे. धन्यवाद! \n- NyN Multiservices.`
+                : `नमस्कार ${name},\nतुमचे ${service} चे काम प्रलंबित (Pending) आहे. कृपया लवकरात लवकर केंद्राला भेट द्या किंवा ₹${fee} फी जमा करा. \n- NyN Multiservices.`;
+            window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('aside nav button').forEach(btn => { btn.className = "w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg font-medium transition cursor-pointer text-left"; });
+            document.getElementById(`tab-${tabId}-content`).classList.add('active');
+            document.getElementById(`nav-${tabId}`).className = "w-full flex items-center gap-3 px-4 py-3 bg-blue-600 rounded-lg text-white font-medium transition cursor-pointer text-left";
+            
+            const title = document.getElementById('page-title');
+            const desc = document.getElementById('page-desc');
+            if(tabId === 'dashboard') { title.innerText = "डिजिटल मॅनेजर डॅशबोर्ड"; desc.innerText = "तुमच्या CSC केंद्राचा संपूर्ण डेटा आणि कंट्रोल पॅनेल"; }
+            else if(tabId === 'accounts') { title.innerText = "खातेवही आणि व्हिज्युअल ग्राफिक्स"; desc.innerText = "केंद्राचा जमा-खर्च आणि एकूण नफा-तोट्याचा लाइव्ह ताळेबंद आणि आलेख"; }
+            else if(tabId === 'reminders') { title.innerText = "स्मार्ट रिमाइंडर्स केंद्र"; desc.innerText = "पेंडिंग कामे असलेल्या ग्राहकांना थेट व्हॉट्सॲप अलर्ट पाठवा"; }
+            
+            if(tabId === 'accounts') { setTimeout(initOrUpdateChart, 50); }
+        }
+
+        function openModal() {
+            const modal = document.getElementById('customerModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.add('opacity-100'); modal.firstElementChild.classList.remove('scale-95'); }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customerModal');
+            modal.classList.remove('opacity-100'); modal.firstElementChild.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+            document.getElementById('addCustomerForm').reset();
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const newCust = {
+                id: Date.now(),
+                name: document.getElementById('custName').value,
+                category: document.getElementById('custCategory').value,
+                service: document.getElementById('custService').value,
+                appNo: document.getElementById('custAppNo').value || 'N/A',
+                phone: document.getElementById('custPhone').value,
+                fee: parseInt(document.getElementById('custFee').value),
+                status: document.getElementById('custStatus').value
+            };
+            customers.unshift(newCust);
+            syncStorage();
+            refreshAllViews();
+            closeModal();
+        }
+    </script>
+</body>
+</html>
